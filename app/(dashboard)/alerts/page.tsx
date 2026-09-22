@@ -17,7 +17,7 @@ export default function AdminAlerts() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
 
   const isValidIMEI = (imei: string) => {
-    return /^\d{15}$/.test(imei);
+    return /^\d{10,20}$/.test(imei);
   };
 
   const fetchAlerts = async () => {
@@ -25,6 +25,7 @@ export default function AdminAlerts() {
 
     try {
       const data = await AlertAPI.fetchLastAlertsByIMEI(imei, 30);
+      // console.log("ALERT API RESPONSE:", data);
       setAlerts(data);
     } catch (err) {
       console.error("Failed to fetch alerts", err);
