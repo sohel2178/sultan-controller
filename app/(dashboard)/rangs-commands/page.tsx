@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 import { RangsCommandAPI } from "@/lib/api";
 import { Command } from "@/types/command";
 
@@ -144,17 +145,11 @@ export default function AdminCommands() {
     }
   };
 
-  useEffect(() => {
-    if (!imei) return;
-
-    fetchCommands();
-
-    const interval = setInterval(() => {
-      fetchCommands();
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [imei]);
+  // Poll every 30s, only while the tab is visible and the IMEI is valid
+  usePolling(fetchCommands, 30000, {
+    enabled: isValidIMEI(imei),
+    deps: [imei],
+  });
 
   return (
     <div className="p-6 max-w-6xl mx-auto">

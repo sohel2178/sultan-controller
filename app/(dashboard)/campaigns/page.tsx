@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 import { parseCSV } from "@/lib/csv";
 import {
   Dialog,
@@ -21,18 +22,11 @@ export default function CampaignPage() {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // 🔄 Poll every 10 sec
-  useEffect(() => {
-    const fetchData = async () => {
-      const res = await CampaignApi.getCampaigns();
-      setReport(res);
-    };
-
-    fetchData();
-    const interval = setInterval(fetchData, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
+  // 🔄 Poll every 60s, only while the tab is visible
+  usePolling(async () => {
+    const res = await CampaignApi.getCampaigns();
+    setReport(res);
+  }, 60000);
 
   // 📂 Parse CSV
   // const parseCSV = (file: File): Promise<any[]> => {

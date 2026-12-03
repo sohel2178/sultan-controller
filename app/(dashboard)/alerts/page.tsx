@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 import { AlertAPI } from "@/lib/api"; // make sure this exists
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,17 +33,11 @@ export default function AdminAlerts() {
     }
   };
 
-  useEffect(() => {
-    if (!imei) return;
-
-    fetchAlerts();
-
-    const interval = setInterval(() => {
-      fetchAlerts();
-    }, 15000); // auto refresh like command page
-
-    return () => clearInterval(interval);
-  }, [imei]);
+  // Poll every 30s, only while the tab is visible and the IMEI is valid
+  usePolling(fetchAlerts, 30000, {
+    enabled: isValidIMEI(imei),
+    deps: [imei],
+  });
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

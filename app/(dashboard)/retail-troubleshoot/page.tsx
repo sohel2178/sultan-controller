@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 
 import { Device } from "@/types/device";
 import { DeviceAPI } from "@/lib/api";
@@ -37,17 +38,14 @@ export default function AdminTroubleshoots() {
   };
 
   useEffect(() => {
-    if (!isValidIMEI(imei)) {
-      setDevice(null);
-      return;
-    }
-
-    fetchTroubleshoot();
-
-    const interval = setInterval(fetchTroubleshoot, 30000);
-
-    return () => clearInterval(interval);
+    if (!isValidIMEI(imei)) setDevice(null);
   }, [imei]);
+
+  // Poll every 30s, only while the tab is visible and the IMEI is valid
+  usePolling(fetchTroubleshoot, 30000, {
+    enabled: isValidIMEI(imei),
+    deps: [imei],
+  });
 
   const getHealth = () => {
     if (!device) {

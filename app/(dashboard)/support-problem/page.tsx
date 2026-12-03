@@ -13,7 +13,8 @@ import {
 
 import { motion } from "framer-motion";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 import { SupportProblemAPI } from "@/lib/api";
 
 export default function SupportProblemPage() {
@@ -42,15 +43,8 @@ export default function SupportProblemPage() {
   });
 
   // FETCH REPORT
-  useEffect(() => {
-    fetchReport();
-
-    const interval = setInterval(() => {
-      fetchReport();
-    }, 120000);
-
-    return () => clearInterval(interval);
-  }, []);
+  // Poll every 120s, only while the tab is visible
+  usePolling(() => fetchReport(), 120000);
 
   const fetchReport = async () => {
     try {
